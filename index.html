@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg-main: #0A0C10;
-      --bg-card: rgba(20, 24, 31, 0.88);
+      --bg-card: rgba(18, 22, 29, 0.86);
       --bg-input: #1A1F28;
       --border: #2B3240;
       --orange: #F26522;
@@ -27,7 +27,7 @@
       overflow-x: hidden;
     }
 
-    /* FUNDO TECNOLÓGICO INTERATIVO */
+    /* FUNDO TECNOLÓGICO INTERATIVO EM TEMPO REAL */
     #tech-canvas {
       position: fixed;
       inset: 0;
@@ -37,7 +37,7 @@
       pointer-events: none;
     }
 
-    /* CABEÇALHO ESTÁTICO (NÃO DESCE COM A ROLAGEM) */
+    /* CABEÇALHO ESTÁTICO NO TOPO */
     header {
       position: relative;
       z-index: 10;
@@ -45,7 +45,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 16px 6%;
-      background: rgba(10, 12, 16, 0.88);
+      background: rgba(10, 12, 16, 0.85);
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
       gap: 16px;
@@ -53,20 +53,18 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       text-decoration: none;
       color: var(--text-main);
       cursor: pointer;
     }
-    .brand svg {
-      width: 72px;
-      height: 72px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 0 12px rgba(242, 101, 34, 0.25));
-      transition: transform 0.3s ease;
-    }
-    .brand:hover svg {
-      transform: rotate(12deg) scale(1.04);
+    .brand-mini-img {
+      width: 58px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 8px;
+      mix-blend-mode: lighten;
+      filter: contrast(1.15);
     }
     .brand-text-group {
       display: flex;
@@ -74,7 +72,7 @@
     }
     .brand-text {
       font-weight: 800;
-      font-size: 21px;
+      font-size: 20px;
       letter-spacing: 0.8px;
       line-height: 1.1;
     }
@@ -139,7 +137,7 @@
       width: 100%;
       max-width: 1140px;
       margin: 0 auto;
-      padding: 45px 6% 70px;
+      padding: 30px 6% 70px;
     }
     .page-view {
       display: none;
@@ -151,25 +149,34 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* HERO COM LOGÓTIPO INTEGRAL EM DESTAQUE */
+    /* HERO COM LOGO INTEGRADO AO FUNDO INTERATIVO */
     .hero {
-      padding: 25px 0 40px;
+      padding: 10px 0 40px;
       text-align: center;
     }
-    .hero-emblem {
-      width: 240px;
-      height: 240px;
-      margin: 0 auto 24px;
+    .hero-logo-stage {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
-    .hero-emblem svg {
+    /* FUSÃO INVISÍVEL DAS BORDAS DO LOGO COM O FUNDO ESCURO E AS PARTÍCULAS */
+    .hero-logo-stage img {
       width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 0 28px rgba(242, 101, 34, 0.28));
+      max-height: 410px;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+      -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 58%, transparent 96%);
+      mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 58%, transparent 96%);
+      filter: contrast(1.12) brightness(1.04);
+      transition: transform 0.4s ease;
     }
+    .hero-logo-stage:hover img {
+      transform: scale(1.018);
+    }
+
     .hero-badge {
       display: inline-block;
       background: rgba(242, 101, 34, 0.14);
@@ -184,19 +191,19 @@
       margin-bottom: 18px;
     }
     .hero h1 {
-      font-size: clamp(32px, 5vw, 52px);
+      font-size: clamp(30px, 4.6vw, 48px);
       font-weight: 800;
       line-height: 1.15;
       letter-spacing: -1px;
-      max-width: 880px;
-      margin: 0 auto 20px;
+      max-width: 860px;
+      margin: 0 auto 18px;
     }
     .hero h1 span { color: var(--orange); }
     .hero p {
       font-size: 18px;
       color: var(--text-muted);
       max-width: 680px;
-      margin: 0 auto 36px;
+      margin: 0 auto 34px;
     }
     .hero-actions {
       display: flex;
@@ -208,7 +215,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 18px;
-      margin-top: 60px;
+      margin-top: 56px;
       text-align: left;
     }
 
@@ -469,59 +476,10 @@
   <!-- FUNDO DE REDE TECNOLÓGICA INTERATIVA -->
   <canvas id="tech-canvas"></canvas>
 
-  <!-- DEFINIÇÃO DO LOGÓTIPO VETORIAL TRANSPARENTE (CIRCUITOS LARANJA + IMPÉRIO TRIVIAL) -->
-  <svg width="0" height="0" style="position:absolute;">
-    <defs>
-      <g id="imperio-logo-svg">
-        <!-- Trilhas de circuito irradiando do núcleo central (fiel ao original, 100% transparente) -->
-        <g stroke="#F26522" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <!-- Superior -->
-          <path d="M150 96 V34" stroke-width="5.5"/><circle cx="150" cy="27" r="6" stroke-width="4.5" fill="#0A0C10"/>
-          <path d="M132 99 L116 42" stroke-width="4"/><circle cx="114" cy="35" r="5" stroke-width="3.5" fill="#0A0C10"/>
-          <path d="M168 99 L186 46 L196 36" stroke-width="4.5"/><circle cx="201" cy="31" r="5.5" stroke-width="4" fill="#0A0C10"/>
-          <path d="M115 107 L82 60" stroke-width="5"/><circle cx="77" cy="53" r="6" stroke-width="4" fill="#0A0C10"/>
-          <path d="M185 107 L220 62" stroke-width="5"/><circle cx="225" cy="55" r="6" stroke-width="4" fill="#0A0C10"/>
-          <path d="M141 97 L136 58 L128 50" stroke-width="3" opacity="0.8"/><circle cx="124" cy="46" r="4" stroke-width="3" fill="#0A0C10"/>
-          <path d="M159 97 L166 56" stroke-width="3" opacity="0.8"/><circle cx="167" cy="49" r="4" stroke-width="3" fill="#0A0C10"/>
-
-          <!-- Laterais superiores -->
-          <path d="M100 120 L50 86" stroke-width="5.5"/><circle cx="43" cy="81" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
-          <path d="M200 120 L250 86" stroke-width="5.5"/><circle cx="257" cy="81" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
-          <path d="M93 133 L36 116" stroke-width="4"/><circle cx="29" cy="114" r="5" stroke-width="3.5" fill="#0A0C10"/>
-          <path d="M207 133 L264 116" stroke-width="4"/><circle cx="271" cy="114" r="5" stroke-width="3.5" fill="#0A0C10"/>
-
-          <!-- Inferior -->
-          <path d="M150 204 V266" stroke-width="5.5"/><circle cx="150" cy="273" r="6" stroke-width="4.5" fill="#0A0C10"/>
-          <path d="M132 201 L114 256" stroke-width="4.5"/><circle cx="112" cy="263" r="5.5" stroke-width="4" fill="#0A0C10"/>
-          <path d="M168 201 L186 256" stroke-width="4.5"/><circle cx="188" cy="263" r="5.5" stroke-width="4" fill="#0A0C10"/>
-          <path d="M115 193 L80 240" stroke-width="5"/><circle cx="75" cy="247" r="6" stroke-width="4" fill="#0A0C10"/>
-          <path d="M185 193 L220 240" stroke-width="5"/><circle cx="225" cy="247" r="6" stroke-width="4" fill="#0A0C10"/>
-          <path d="M141 203 L135 242" stroke-width="3" opacity="0.8"/><circle cx="134" cy="249" r="4" stroke-width="3" fill="#0A0C10"/>
-          <path d="M159 203 L166 242 L174 250" stroke-width="3" opacity="0.8"/><circle cx="178" cy="254" r="4" stroke-width="3" fill="#0A0C10"/>
-
-          <!-- Laterais inferiores -->
-          <path d="M100 180 L48 214" stroke-width="5.5"/><circle cx="41" cy="219" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
-          <path d="M200 180 L252 214" stroke-width="5.5"/><circle cx="259" cy="219" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
-          <path d="M93 167 L34 184" stroke-width="4"/><circle cx="27" cy="186" r="5" stroke-width="3.5" fill="#0A0C10"/>
-          <path d="M207 167 L266 184" stroke-width="4"/><circle cx="273" cy="186" r="5" stroke-width="3.5" fill="#0A0C10"/>
-        </g>
-
-        <!-- Anel central e faixa horizontal integrada -->
-        <circle cx="150" cy="150" r="54" fill="#0A0C10" stroke="#F26522" stroke-width="2.5" stroke-opacity="0.5"/>
-        <rect x="34" y="131" width="232" height="38" rx="19" fill="#0A0C10" stroke="#F26522" stroke-width="2"/>
-        <text x="150" y="155" text-anchor="middle" fill="#F4F5F7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="18.5" letter-spacing="2.2">
-          IMPÉRIO <tspan fill="#F26522">TRIVIAL</tspan>
-        </text>
-      </g>
-    </defs>
-  </svg>
-
   <!-- CABEÇALHO ESTÁTICO NO TOPO -->
   <header>
     <div class="brand" onclick="abrirPagina('inicio')">
-      <svg viewBox="0 0 300 300" aria-label="Império Trivial">
-        <use href="#imperio-logo-svg"></use>
-      </svg>
+      <img src="logo-hero.jpg" alt="Império Trivial" class="brand-mini-img" onerror="this.style.display='none'">
       <div class="brand-text-group">
         <div class="brand-text">IMPÉRIO <span>TRIVIAL</span></div>
         <div class="brand-sub">Telecomunicações · Redes · TI</div>
@@ -547,11 +505,9 @@
     <!-- PÁGINA 1: INÍCIO -->
     <section id="page-inicio" class="page-view active">
       <div class="hero">
-        <!-- LOGÓTIPO INTEGRAL EM DESTAQUE CENTRAL -->
-        <div class="hero-emblem">
-          <svg viewBox="0 0 300 300" aria-label="Emblema Império Trivial">
-            <use href="#imperio-logo-svg"></use>
-          </svg>
+        <!-- LOGÓTIPO APROVADO FUNDIDO COM A REDE DE FUNDO INTERATIVA -->
+        <div id="hero-logo-anchor" class="hero-logo-stage">
+          <img src="logo-hero.jpg" alt="Império Trivial - Telecomunicações, Redes e Informática">
         </div>
 
         <div class="hero-badge">Telecomunicações · Redes · Informática</div>
@@ -1023,11 +979,11 @@
 
     renderizarVagas();
 
-    // ANIMAÇÃO INTERATIVA DE REDE / FIBRA ÓTICA NO FUNDO
+    // ANIMAÇÃO INTERATIVA INTEGRADA AO EMBLEMA CENTRAL
     const canvas = document.getElementById('tech-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
-    const mouse = { x: null, y: null, radius: 150 };
+    const mouse = { x: null, y: null, radius: 170 };
 
     window.addEventListener('mousemove', e => {
       mouse.x = e.clientX;
@@ -1046,21 +1002,29 @@
 
     function initParticles() {
       particles = [];
-      const count = Math.min(75, Math.floor((canvas.width * canvas.height) / 16000));
+      const count = Math.min(85, Math.floor((canvas.width * canvas.height) / 14500));
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
           vx: (Math.random() - 0.5) * 0.65,
           vy: (Math.random() - 0.5) * 0.65,
-          size: Math.random() * 2 + 1.2,
-          isOrange: Math.random() > 0.55
+          size: Math.random() * 2.2 + 1.2,
+          isOrange: Math.random() > 0.45
         });
       }
     }
 
     function animateTech() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Âncora dinâmica nos circuitos do logótipo central quando a aba Início está ativa
+      let logoAnchor = null;
+      const anchorEl = document.getElementById('hero-logo-anchor');
+      if (anchorEl && anchorEl.offsetParent !== null) {
+        const rect = anchorEl.getBoundingClientRect();
+        logoAnchor = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -1072,7 +1036,7 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.isOrange ? 'rgba(242, 101, 34, 0.65)' : 'rgba(156, 163, 175, 0.35)';
+        ctx.fillStyle = p.isOrange ? 'rgba(242, 101, 34, 0.7)' : 'rgba(156, 163, 175, 0.35)';
         ctx.fill();
 
         for (let j = i + 1; j < particles.length; j++) {
@@ -1080,12 +1044,27 @@
           const dx = p.x - p2.x;
           const dy = p.y - p2.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 135) {
+          if (dist < 140) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(242, 101, 34, ${(1 - dist / 135) * 0.22})`;
-            ctx.lineWidth = 0.8;
+            ctx.strokeStyle = `rgba(242, 101, 34, ${(1 - dist / 140) * 0.25})`;
+            ctx.lineWidth = 0.85;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+
+        // Liga as partículas em movimento diretamente às trilhas externas do logótipo
+        if (logoAnchor) {
+          const dxl = p.x - logoAnchor.x;
+          const dyl = p.y - logoAnchor.y;
+          const distL = Math.sqrt(dxl * dxl + dyl * dyl);
+          if (distL > 130 && distL < 290) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(242, 101, 34, ${(1 - (distL - 130) / 160) * 0.38})`;
+            ctx.lineWidth = 1;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(logoAnchor.x + (dxl / distL) * 145, logoAnchor.y + (dyl / distL) * 145);
             ctx.stroke();
           }
         }
@@ -1096,7 +1075,7 @@
           const distM = Math.sqrt(dxm * dxm + dym * dym);
           if (distM < mouse.radius) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(242, 101, 34, ${(1 - distM / mouse.radius) * 0.55})`;
+            ctx.strokeStyle = `rgba(242, 101, 34, ${(1 - distM / mouse.radius) * 0.6})`;
             ctx.lineWidth = 1.1;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mouse.x, mouse.y);
