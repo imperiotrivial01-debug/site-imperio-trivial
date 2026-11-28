@@ -44,8 +44,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 6%;
-      background: rgba(10, 12, 16, 0.85);
+      padding: 16px 6%;
+      background: rgba(10, 12, 16, 0.88);
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
       gap: 16px;
@@ -58,29 +58,34 @@
       color: var(--text-main);
       cursor: pointer;
     }
-    /* REMOVE O FUNDO BRANCO DO LOGO AUTOMATICAMENTE */
-    .logo-wrapper {
-      width: 58px;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(242,101,34,0.18) 0%, transparent 72%);
+    .brand svg {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 12px rgba(242, 101, 34, 0.25));
+      transition: transform 0.3s ease;
     }
-    .brand img {
-      width: 54px;
-      height: 54px;
-      object-fit: contain;
-      mix-blend-mode: lighten;
-      filter: contrast(1.18) brightness(1.05);
+    .brand:hover svg {
+      transform: rotate(12deg) scale(1.04);
+    }
+    .brand-text-group {
+      display: flex;
+      flex-direction: column;
     }
     .brand-text {
       font-weight: 800;
-      font-size: 20px;
-      letter-spacing: 0.6px;
+      font-size: 21px;
+      letter-spacing: 0.8px;
+      line-height: 1.1;
     }
     .brand-text span { color: var(--orange); }
+    .brand-sub {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
     nav {
       display: flex;
@@ -126,7 +131,7 @@
       transform: translateY(-1px);
     }
 
-    /* CONTEÚDO DAS PÁGINAS (ABAS SEPARADAS) */
+    /* CONTEÚDO DAS PÁGINAS */
     main {
       position: relative;
       z-index: 5;
@@ -134,41 +139,36 @@
       width: 100%;
       max-width: 1140px;
       margin: 0 auto;
-      padding: 50px 6% 70px;
+      padding: 45px 6% 70px;
     }
     .page-view {
       display: none;
       animation: fadeSlide 0.35s ease;
     }
-    .page-view.active {
-      display: block;
-    }
+    .page-view.active { display: block; }
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* HERO (PÁGINA INÍCIO) */
+    /* HERO COM LOGÓTIPO INTEGRAL EM DESTAQUE */
     .hero {
-      padding: 55px 0 40px;
+      padding: 25px 0 40px;
       text-align: center;
     }
-    .hero-logo-center {
-      width: 130px;
-      height: 130px;
+    .hero-emblem {
+      width: 240px;
+      height: 240px;
       margin: 0 auto 24px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(242,101,34,0.22) 0%, transparent 70%);
+      position: relative;
     }
-    .hero-logo-center img {
-      width: 120px;
-      height: 120px;
-      object-fit: contain;
-      mix-blend-mode: lighten;
-      filter: contrast(1.2) brightness(1.08);
+    .hero-emblem svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 28px rgba(242, 101, 34, 0.28));
     }
     .hero-badge {
       display: inline-block;
@@ -181,7 +181,7 @@
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .hero h1 {
       font-size: clamp(32px, 5vw, 52px);
@@ -212,7 +212,7 @@
       text-align: left;
     }
 
-    /* BOTÕES GERAIS */
+    /* BOTÕES */
     .btn-primary {
       background: var(--orange);
       color: #fff;
@@ -428,6 +428,21 @@
       padding: 28px;
     }
 
+    /* TOAST NOTIFICAÇÃO DE ENVIO */
+    .toast-banner {
+      display: none;
+      background: rgba(242, 101, 34, 0.16);
+      border: 1px solid var(--orange);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .toast-banner.show { display: block; }
+
     /* RODAPÉ */
     footer {
       position: relative;
@@ -454,13 +469,63 @@
   <!-- FUNDO DE REDE TECNOLÓGICA INTERATIVA -->
   <canvas id="tech-canvas"></canvas>
 
+  <!-- DEFINIÇÃO DO LOGÓTIPO VETORIAL TRANSPARENTE (CIRCUITOS LARANJA + IMPÉRIO TRIVIAL) -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <g id="imperio-logo-svg">
+        <!-- Trilhas de circuito irradiando do núcleo central (fiel ao original, 100% transparente) -->
+        <g stroke="#F26522" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <!-- Superior -->
+          <path d="M150 96 V34" stroke-width="5.5"/><circle cx="150" cy="27" r="6" stroke-width="4.5" fill="#0A0C10"/>
+          <path d="M132 99 L116 42" stroke-width="4"/><circle cx="114" cy="35" r="5" stroke-width="3.5" fill="#0A0C10"/>
+          <path d="M168 99 L186 46 L196 36" stroke-width="4.5"/><circle cx="201" cy="31" r="5.5" stroke-width="4" fill="#0A0C10"/>
+          <path d="M115 107 L82 60" stroke-width="5"/><circle cx="77" cy="53" r="6" stroke-width="4" fill="#0A0C10"/>
+          <path d="M185 107 L220 62" stroke-width="5"/><circle cx="225" cy="55" r="6" stroke-width="4" fill="#0A0C10"/>
+          <path d="M141 97 L136 58 L128 50" stroke-width="3" opacity="0.8"/><circle cx="124" cy="46" r="4" stroke-width="3" fill="#0A0C10"/>
+          <path d="M159 97 L166 56" stroke-width="3" opacity="0.8"/><circle cx="167" cy="49" r="4" stroke-width="3" fill="#0A0C10"/>
+
+          <!-- Laterais superiores -->
+          <path d="M100 120 L50 86" stroke-width="5.5"/><circle cx="43" cy="81" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
+          <path d="M200 120 L250 86" stroke-width="5.5"/><circle cx="257" cy="81" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
+          <path d="M93 133 L36 116" stroke-width="4"/><circle cx="29" cy="114" r="5" stroke-width="3.5" fill="#0A0C10"/>
+          <path d="M207 133 L264 116" stroke-width="4"/><circle cx="271" cy="114" r="5" stroke-width="3.5" fill="#0A0C10"/>
+
+          <!-- Inferior -->
+          <path d="M150 204 V266" stroke-width="5.5"/><circle cx="150" cy="273" r="6" stroke-width="4.5" fill="#0A0C10"/>
+          <path d="M132 201 L114 256" stroke-width="4.5"/><circle cx="112" cy="263" r="5.5" stroke-width="4" fill="#0A0C10"/>
+          <path d="M168 201 L186 256" stroke-width="4.5"/><circle cx="188" cy="263" r="5.5" stroke-width="4" fill="#0A0C10"/>
+          <path d="M115 193 L80 240" stroke-width="5"/><circle cx="75" cy="247" r="6" stroke-width="4" fill="#0A0C10"/>
+          <path d="M185 193 L220 240" stroke-width="5"/><circle cx="225" cy="247" r="6" stroke-width="4" fill="#0A0C10"/>
+          <path d="M141 203 L135 242" stroke-width="3" opacity="0.8"/><circle cx="134" cy="249" r="4" stroke-width="3" fill="#0A0C10"/>
+          <path d="M159 203 L166 242 L174 250" stroke-width="3" opacity="0.8"/><circle cx="178" cy="254" r="4" stroke-width="3" fill="#0A0C10"/>
+
+          <!-- Laterais inferiores -->
+          <path d="M100 180 L48 214" stroke-width="5.5"/><circle cx="41" cy="219" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
+          <path d="M200 180 L252 214" stroke-width="5.5"/><circle cx="259" cy="219" r="6.5" stroke-width="4.5" fill="#0A0C10"/>
+          <path d="M93 167 L34 184" stroke-width="4"/><circle cx="27" cy="186" r="5" stroke-width="3.5" fill="#0A0C10"/>
+          <path d="M207 167 L266 184" stroke-width="4"/><circle cx="273" cy="186" r="5" stroke-width="3.5" fill="#0A0C10"/>
+        </g>
+
+        <!-- Anel central e faixa horizontal integrada -->
+        <circle cx="150" cy="150" r="54" fill="#0A0C10" stroke="#F26522" stroke-width="2.5" stroke-opacity="0.5"/>
+        <rect x="34" y="131" width="232" height="38" rx="19" fill="#0A0C10" stroke="#F26522" stroke-width="2"/>
+        <text x="150" y="155" text-anchor="middle" fill="#F4F5F7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="18.5" letter-spacing="2.2">
+          IMPÉRIO <tspan fill="#F26522">TRIVIAL</tspan>
+        </text>
+      </g>
+    </defs>
+  </svg>
+
   <!-- CABEÇALHO ESTÁTICO NO TOPO -->
   <header>
     <div class="brand" onclick="abrirPagina('inicio')">
-      <div class="logo-wrapper">
-        <img src="logo.png" alt="Império Trivial" onerror="this.style.display='none'">
+      <svg viewBox="0 0 300 300" aria-label="Império Trivial">
+        <use href="#imperio-logo-svg"></use>
+      </svg>
+      <div class="brand-text-group">
+        <div class="brand-text">IMPÉRIO <span>TRIVIAL</span></div>
+        <div class="brand-sub">Telecomunicações · Redes · TI</div>
       </div>
-      <div class="brand-text">IMPÉRIO <span>TRIVIAL</span></div>
     </div>
 
     <nav>
@@ -475,12 +540,20 @@
   </header>
 
   <main>
+    <div id="toast-sucesso" class="toast-banner">
+      ✅ Enviado com sucesso! A equipa da Império Trivial recebeu o seu contacto e responderá em breve.
+    </div>
+
     <!-- PÁGINA 1: INÍCIO -->
     <section id="page-inicio" class="page-view active">
       <div class="hero">
-        <div class="hero-logo-center">
-          <img src="logo.png" alt="Império Trivial" onerror="this.style.display='none'">
+        <!-- LOGÓTIPO INTEGRAL EM DESTAQUE CENTRAL -->
+        <div class="hero-emblem">
+          <svg viewBox="0 0 300 300" aria-label="Emblema Império Trivial">
+            <use href="#imperio-logo-svg"></use>
+          </svg>
         </div>
+
         <div class="hero-badge">Telecomunicações · Redes · Informática</div>
         <h1>Soluções Integradas em <span>Telecomunicações</span>, Redes e Informática.</h1>
         <p>Rigor técnico, equipas especializadas no terreno e suporte ágil para cada projeto.</p>
@@ -562,7 +635,6 @@
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_next" value="https://imperiotrivial.com/?enviado=1">
 
-
           <div class="form-grid">
             <div class="form-group">
               <label for="orc-nome">Nome / Empresa *</label>
@@ -633,8 +705,7 @@
           <input type="hidden" name="_subject" value="Nova Candidatura / Currículo - Império Trivial">
           <input type="hidden" name="_captcha" value="false">
           <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://imperiotrivial.com/?enviado=1">
-
+          <input type="hidden" name="_next" value="https://imperiotrivial.com/?enviado=1">
 
           <div class="form-grid">
             <div class="form-group">
@@ -749,7 +820,6 @@
           <input type="hidden" name="_template" value="table">
           <input type="hidden" name="_next" value="https://imperiotrivial.com/?enviado=1">
 
-
           <div class="form-grid">
             <div class="form-group">
               <label>O seu Nome *</label>
@@ -826,6 +896,12 @@
   </div>
 
   <script>
+    // NOTIFICAÇÃO DE ENVIO CONCLUÍDO DENTRO DO PRÓPRIO SITE
+    if (window.location.search.includes('enviado=1')) {
+      document.getElementById('toast-sucesso').classList.add('show');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
     // NAVEGAÇÃO ENTRE PÁGINAS (ABAS)
     function abrirPagina(id) {
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
@@ -1034,12 +1110,6 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
     animateTech();
-    // AVISO DE ENVIO COM SUCESSO DENTRO DO PRÓPRIO SITE
-if (window.location.search.includes('enviado=1')) {
-  alert('✅ Enviado com sucesso! A equipa da Império Trivial recebeu a sua mensagem e entrará em contacto em breve.');
-  window.history.replaceState({}, document.title, window.location.pathname);
-}
-
   </script>
 </body>
 </html>
