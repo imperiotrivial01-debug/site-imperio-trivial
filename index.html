@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Império Trivial | Telecomunicações, Redes e Informática</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#F26522">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/logo-hero.jpg">
   <style>
     :root {
       --bg-main: #0A0C10;
@@ -27,7 +32,6 @@
       overflow-x: hidden;
     }
 
-    /* CENÁRIO DE FUNDO INTERATIVO COM O LOGÓTIPO MAGNÉTICO INTEGRADO */
     #tech-canvas {
       position: fixed;
       inset: 0;
@@ -37,7 +41,6 @@
       pointer-events: none;
     }
 
-    /* CABEÇALHO ESTÁTICO NO TOPO */
     header {
       position: relative;
       z-index: 10;
@@ -127,7 +130,6 @@
       transform: translateY(-1px);
     }
 
-    /* CONTEÚDO DAS PÁGINAS */
     main {
       position: relative;
       z-index: 5;
@@ -147,12 +149,10 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* HERO INTEGRADO SOBRE O CENÁRIO MAGNÉTICO */
     .hero {
       padding: 15px 0 40px;
       text-align: center;
     }
-    /* Espaço transparente onde o logótipo magnético do cenário de fundo brilha */
     .hero-magnetic-window {
       height: 330px;
       width: 100%;
@@ -202,7 +202,6 @@
       text-align: left;
     }
 
-    /* BOTÕES */
     .btn-primary {
       background: var(--orange);
       color: #fff;
@@ -235,7 +234,6 @@
     }
     .btn-secondary:hover { border-color: var(--orange); }
 
-    /* CABEÇALHOS DE PÁGINA */
     .section-header {
       margin-bottom: 32px;
       display: flex;
@@ -264,7 +262,6 @@
       margin-top: 6px;
     }
 
-    /* CARDS */
     .services-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -297,7 +294,6 @@
     .card h3 { font-size: 18px; margin-bottom: 8px; }
     .card p { font-size: 14px; color: var(--text-muted); }
 
-    /* VAGAS */
     .jobs-list {
       display: flex;
       flex-direction: column;
@@ -357,7 +353,6 @@
     }
     .job-actions { margin-top: 22px; }
 
-    /* FORMULÁRIOS */
     .form-box {
       background: var(--bg-card);
       backdrop-filter: blur(10px);
@@ -395,7 +390,6 @@
     input:focus, select:focus, textarea:focus { border-color: var(--orange); }
     input[type="file"] { padding: 10px; cursor: pointer; }
 
-    /* MODAL VAGAS */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -418,7 +412,6 @@
       padding: 28px;
     }
 
-    /* TOAST NOTIFICAÇÃO */
     .toast-banner {
       display: none;
       background: rgba(242, 101, 34, 0.16);
@@ -433,7 +426,6 @@
     }
     .toast-banner.show { display: block; }
 
-    /* RODAPÉ */
     footer {
       position: relative;
       z-index: 10;
@@ -460,10 +452,8 @@
 </head>
 <body>
 
-  <!-- CENÁRIO INTERATIVO DE FUNDO (INCLUI O LOGÓTIPO MAGNÉTICO SEM QUALQUER FUNDO/BORDA) -->
   <canvas id="tech-canvas"></canvas>
 
-  <!-- CABEÇALHO ESTÁTICO NO TOPO -->
   <header>
     <div class="brand" onclick="abrirPagina('inicio')">
       <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -497,7 +487,6 @@
     <!-- PÁGINA 1: INÍCIO -->
     <section id="page-inicio" class="page-view active">
       <div class="hero">
-        <!-- Janela aberta diretamente sobre o cenário magnético onde o logótipo reage ao cursor -->
         <div id="hero-logo-zone" class="hero-magnetic-window"></div>
 
         <div class="hero-badge">Telecomunicações · Redes · Informática</div>
@@ -786,7 +775,6 @@
     </section>
   </main>
 
-  <!-- RODAPÉ -->
   <footer>
     <div class="footer-bottom">
       <span>© 2026 <strong>IMPÉRIO TRIVIAL</strong> · Soluções Integradas em Telecomunicações, Redes e Informática</span>
@@ -842,6 +830,11 @@
   </div>
 
   <script>
+    // REGISTA A APLICAÇÃO (PWA) PARA INSTALAÇÃO NO CHROME DO TELEMÓVEL
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
     if (window.location.search.includes('enviado=1')) {
       document.getElementById('toast-sucesso').classList.add('show');
       window.history.replaceState({}, document.title, window.location.pathname);
@@ -859,8 +852,6 @@
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    const SENHA_ADMIN = "admin123";
 
     const vagasPadrao = [
       {
@@ -925,12 +916,26 @@
       abrirPagina('trabalhe-connosco');
     }
 
-    function abrirGestorVagas() {
-      const senha = prompt("Introduza a senha de Administrador (mesma da Área Restrita):");
-      if (senha === SENHA_ADMIN) {
-        document.getElementById('modal-vagas').classList.add('open');
-      } else if (senha !== null) {
-        alert("Senha de administrador incorreta.");
+    // VALIDAÇÃO SEGURA CONTRA O PORTAL NOTION
+    async function abrirGestorVagas() {
+      const senha = prompt("Introduza a senha de Administrador (validada pelo sistema Notion):");
+      if (!senha) return;
+
+      try {
+        const res = await fetch('https://financeiro.imperiotrivial.com/api/validar-admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ senha })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
+          document.getElementById('modal-vagas').classList.add('open');
+        } else {
+          alert("Senha de administrador incorreta.");
+        }
+      } catch (err) {
+        alert("Não foi possível validar a senha com o servidor. Tente novamente.");
       }
     }
 
@@ -966,9 +971,7 @@
 
     renderizarVagas();
 
-    /* =========================================================================
-       CENÁRIO DE FUNDO VIVO COM O LOGÓTIPO MAGNÉTICO DESENHADO NATIVAMENTE (0% BORDA)
-       ========================================================================= */
+    /* CENÁRIO DE FUNDO VIVO COM LOGÓTIPO MAGNÉTICO */
     const canvas = document.getElementById('tech-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
@@ -990,7 +993,6 @@
       const total = 44;
       for (let i = 0; i < total; i++) {
         const angle = (i / total) * Math.PI * 2;
-        // Deixa uma abertura limpa nas laterais (0 e PI) para o nome IMPÉRIO TRIVIAL em linha única
         if (Math.abs(Math.sin(angle)) < 0.24) continue;
 
         const len = 48 + (i % 4) * 18 + Math.sin(i * 3) * 10;
@@ -1029,7 +1031,6 @@
     }
 
     function drawMagneticLogo(cx, cy, scale, time) {
-      // Atração magnética suave do núcleo na direção do rato
       let targetX = 0, targetY = 0;
       if (mouse.x !== null) {
         const dx = mouse.x - cx;
@@ -1050,7 +1051,6 @@
 
       ctx.save();
 
-      // Brilho atmosférico radial integrado ao fundo
       const glow = ctx.createRadialGradient(x0, y0, innerR * 0.3, x0, y0, innerR * 2.6);
       glow.addColorStop(0, 'rgba(242, 101, 34, 0.14)');
       glow.addColorStop(0.55, 'rgba(242, 101, 34, 0.04)');
@@ -1060,7 +1060,6 @@
       ctx.arc(x0, y0, innerR * 2.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Trilhas de circuito impresso que se curvam magneticamente para o cursor
       circuitTracks.forEach(t => {
         const startX = x0 + Math.cos(t.baseAngle) * innerR;
         const startY = y0 + Math.sin(t.baseAngle) * innerR;
@@ -1073,7 +1072,6 @@
         let endX = x0 + Math.cos(t.bendAngle) * endR;
         let endY = y0 + Math.sin(t.bendAngle) * endR;
 
-        // Força magnética individual em cada terminal do circuito
         let magnetForce = 0;
         if (mouse.x !== null) {
           const mdx = mouse.x - endX;
@@ -1104,7 +1102,6 @@
         ctx.lineTo(endX, endY);
         ctx.stroke();
 
-        // Nó circular na ponta do circuito
         ctx.beginPath();
         ctx.arc(endX, endY, (t.nodeSize + magnetForce * 1.6) * scale, 0, Math.PI * 2);
         ctx.fillStyle = '#0A0C10';
@@ -1113,7 +1110,6 @@
         ctx.strokeStyle = `rgba(242, 101, 34, ${Math.min(1, pulse + 0.2)})`;
         ctx.stroke();
 
-        // Arco magnético ligando o terminal diretamente ao cursor quando próximo
         if (magnetForce > 0.28 && mouse.x !== null) {
           ctx.beginPath();
           ctx.strokeStyle = `rgba(255, 138, 76, ${magnetForce * 0.45})`;
@@ -1124,7 +1120,6 @@
         }
       });
 
-      // Anel duplo de fibra ótica central (interrompido nas laterais para o nome)
       ctx.strokeStyle = 'rgba(242, 101, 34, 0.85)';
       ctx.lineWidth = 2.6 * scale;
       ctx.beginPath();
@@ -1143,7 +1138,6 @@
       ctx.arc(x0, y0, innerR - 6 * scale, Math.PI * 0.18, Math.PI * 0.82);
       ctx.stroke();
 
-      // Texto IMPÉRIO TRIVIAL lado a lado integrado diretamente no cenário (sem caixa)
       const fontSize = Math.round(31 * scale);
       ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
       ctx.textBaseline = 'middle';
@@ -1166,7 +1160,6 @@
       const time = (now || 0) * 0.001;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Verifica posição da zona central da página Início
       const zone = document.getElementById('hero-logo-zone');
       const isHomeVisible = zone && zone.offsetParent !== null;
       let logoCenter = null;
@@ -1180,11 +1173,9 @@
         };
       }
 
-      // Desenha constelação magnética de fundo
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Atração magnética das partículas pelo cursor
         if (mouse.x !== null) {
           const dxm = mouse.x - p.x;
           const dym = mouse.y - p.y;
@@ -1221,7 +1212,6 @@
           }
         }
 
-        // Liga partículas do fundo aos circuitos externos do logótipo
         if (logoCenter) {
           const dxl = p.x - (logoCenter.x + logoOffset.x);
           const dyl = p.y - (logoCenter.y + logoOffset.y);
@@ -1254,7 +1244,6 @@
         }
       }
 
-      // Desenha o logótipo magnético diretamente no cenário de fundo
       if (logoCenter) {
         drawMagneticLogo(logoCenter.x, logoCenter.y, logoCenter.scale, time);
       }
