@@ -1034,6 +1034,12 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
     animateTech();
+    // AVISO DE ENVIO COM SUCESSO DENTRO DO PRÓPRIO SITE
+if (window.location.search.includes('enviado=1')) {
+  alert('✅ Enviado com sucesso! A equipa da Império Trivial recebeu a sua mensagem e entrará em contacto em breve.');
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
+
   </script>
 </body>
 </html>
