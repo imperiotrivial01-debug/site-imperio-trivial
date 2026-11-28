@@ -1,1 +1,25 @@
+{
+  "name": "Império Trivial",
+  "short_name": "Império Trivial",
+  "description": "Telecomunicações, Redes e Informática",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0C10",
+  "theme_color": "#F26522",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo-hero.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-hero.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
 
