@@ -390,28 +390,6 @@
     input:focus, select:focus, textarea:focus { border-color: var(--orange); }
     input[type="file"] { padding: 10px; cursor: pointer; }
 
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.82);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #14181F;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      max-width: 620px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 28px;
-    }
-
     .toast-banner {
       display: none;
       background: rgba(242, 101, 34, 0.16);
@@ -611,7 +589,7 @@
       </div>
     </section>
 
-    <!-- PÁGINA 4: VAGAS -->
+    <!-- PÁGINA 4: VAGAS (100% PÚBLICA E LIMPA, SEM QUALQUER BOTÃO DE ADMIN) -->
     <section id="page-vagas" class="page-view">
       <div class="section-header">
         <div>
@@ -619,7 +597,6 @@
           <h2 class="section-title">Vagas em Aberto</h2>
           <p class="section-desc">Oportunidades disponíveis para integrar as nossas equipas técnicas no terreno.</p>
         </div>
-        <button type="button" class="btn-secondary" onclick="abrirGestorVagas()">🔐 Criar / Gerir Vagas (Admin)</button>
       </div>
 
       <div id="lista-vagas" class="jobs-list"></div>
@@ -785,52 +762,7 @@
     </div>
   </footer>
 
-  <!-- MODAL GESTOR DE VAGAS -->
-  <div id="modal-vagas" class="modal-backdrop">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
-        <h3 style="font-size:20px;">Gestor de Vagas — Admin</h3>
-        <button type="button" onclick="fecharGestorVagas()" style="background:none; border:none; color:#9CA3AF; font-size:22px; cursor:pointer;">✕</button>
-      </div>
-      <div class="form-group">
-        <label>Título da Vaga *</label>
-        <input type="text" id="nova-vaga-titulo" placeholder="Ex: Técnico de Fibra Ótica FTTH">
-      </div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Setor / Área</label>
-          <input type="text" id="nova-vaga-setor" value="Operadoras de telecomunicações">
-        </div>
-        <div class="form-group">
-          <label>Tipo de Emprego</label>
-          <input type="text" id="nova-vaga-tipo" value="Tempo integral · Presencial">
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Zona de Atuação</label>
-        <input type="text" id="nova-vaga-local" placeholder="Ex: Grande Porto / Braga / Lisboa">
-      </div>
-      <div class="form-group">
-        <label>Descrição do Cargo</label>
-        <textarea id="nova-vaga-desc" rows="3" placeholder="Principais responsabilidades da função..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>Requisitos (um por linha)</label>
-        <textarea id="nova-vaga-req" rows="3" placeholder="Carta de Condução (Categoria B)&#10;Experiência em fibra ótica FTTH"></textarea>
-      </div>
-      <div class="form-group">
-        <label>O que oferecemos (um por linha)</label>
-        <textarea id="nova-vaga-benef" rows="3" placeholder="Contrato de trabalho estável&#10;Viatura da empresa + Prémios de produtividade"></textarea>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
-        <button type="button" class="btn-primary" onclick="adicionarNovaVaga()">Publicar Vaga</button>
-        <button type="button" class="btn-secondary" onclick="fecharGestorVagas()">Cancelar</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // REGISTA A APLICAÇÃO (PWA) PARA INSTALAÇÃO NO CHROME DO TELEMÓVEL
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
@@ -853,9 +785,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    const vagasPadrao = [
+    // Vaga inicial de garantia + sincronização automática com as vagas criadas na Área Restrita (Notion)
+    const vagasFallback = [
       {
-        id: 1,
         titulo: "Técnico de Telecomunicações",
         setor: "Operadoras de telecomunicações",
         tipo: "Tempo integral · Presencial",
@@ -876,15 +808,19 @@
           "Viatura da empresa para uso profissional.",
           "Ferramentas de trabalho e equipamentos de medição modernos.",
           "Formação contínua e certificação técnica na área das telecomunicações."
-        ]
+        ],
+        ativa: true
       }
     ];
 
-    let vagas = JSON.parse(localStorage.getItem('imperio_vagas')) || vagasPadrao;
-
-    function renderizarVagas() {
+    function desenharListaVagas(lista) {
       const container = document.getElementById('lista-vagas');
-      container.innerHTML = vagas.map((v, index) => `
+      const ativas = lista.filter(v => v.ativa !== false);
+      if (ativas.length === 0) {
+        container.innerHTML = `<div class="card"><p>De momento não temos vagas em aberto, mas pode enviar a sua candidatura espontânea na aba <strong>Trabalhe Connosco</strong>.</p></div>`;
+        return;
+      }
+      container.innerHTML = ativas.map(v => `
         <div class="job-card">
           <div class="job-top">
             <div>
@@ -895,14 +831,11 @@
                 <span class="badge">📍 ${v.local}</span>
               </div>
             </div>
-            ${index > 0 ? `<button type="button" onclick="removerVaga(${v.id})" style="background:none; border:1px solid #374151; color:#9CA3AF; padding:6px 10px; border-radius:8px; cursor:pointer; font-size:12px;">Remover</button>` : ''}
           </div>
           <div class="job-body">
             <p>${v.descricao}</p>
-            <h4>O que procuramos (Qualificações e Perfil):</h4>
-            <ul>${v.requisitos.map(r => `<li>${r}</li>`).join('')}</ul>
-            <h4>O que oferecemos:</h4>
-            <ul>${v.beneficios.map(b => `<li>${b}</li>`).join('')}</ul>
+            ${v.requisitos && v.requisitos.length ? `<h4>O que procuramos (Qualificações e Perfil):</h4><ul>${v.requisitos.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
+            ${v.beneficios && v.beneficios.length ? `<h4>O que oferecemos:</h4><ul>${v.beneficios.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
           </div>
           <div class="job-actions">
             <button type="button" class="btn-primary" onclick="candidatarVaga('${v.titulo.replace(/'/g, "\\'")}')">Candidatar-me a esta Vaga</button>
@@ -911,65 +844,25 @@
       `).join('');
     }
 
+    async function carregarVagasDoNotion() {
+      desenharListaVagas(vagasFallback);
+      try {
+        const res = await fetch('https://financeiro.imperiotrivial.com/api/vagas');
+        const data = await res.json();
+        if (res.ok && data.ok && Array.isArray(data.vagas) && data.vagas.length > 0) {
+          desenharListaVagas(data.vagas);
+        }
+      } catch (e) {
+        // Mantém a vaga padrão caso o Notion ainda não tenha sido configurado
+      }
+    }
+
     function candidatarVaga(titulo) {
       document.getElementById('cand-vaga').value = titulo;
       abrirPagina('trabalhe-connosco');
     }
 
-    // VALIDAÇÃO SEGURA CONTRA O PORTAL NOTION
-    async function abrirGestorVagas() {
-      const senha = prompt("Introduza a senha de Administrador (validada pelo sistema Notion):");
-      if (!senha) return;
-
-      try {
-        const res = await fetch('https://financeiro.imperiotrivial.com/api/validar-admin', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ senha })
-        });
-        const data = await res.json();
-
-        if (res.ok && data.ok) {
-          document.getElementById('modal-vagas').classList.add('open');
-        } else {
-          alert("Senha de administrador incorreta.");
-        }
-      } catch (err) {
-        alert("Não foi possível validar a senha com o servidor. Tente novamente.");
-      }
-    }
-
-    function fecharGestorVagas() {
-      document.getElementById('modal-vagas').classList.remove('open');
-    }
-
-    function adicionarNovaVaga() {
-      const titulo = document.getElementById('nova-vaga-titulo').value.trim();
-      if (!titulo) return alert("Indique o título da vaga.");
-      const nova = {
-        id: Date.now(),
-        titulo,
-        setor: document.getElementById('nova-vaga-setor').value.trim() || "Telecomunicações & Redes",
-        tipo: document.getElementById('nova-vaga-tipo').value.trim() || "Tempo integral",
-        local: document.getElementById('nova-vaga-local').value.trim() || "Portugal",
-        descricao: document.getElementById('nova-vaga-desc').value.trim() || "Oportunidade para integrar a equipa técnica da Império Trivial.",
-        requisitos: document.getElementById('nova-vaga-req').value.split('\n').filter(Boolean),
-        beneficios: document.getElementById('nova-vaga-benef').value.split('\n').filter(Boolean)
-      };
-      vagas.unshift(nova);
-      localStorage.setItem('imperio_vagas', JSON.stringify(vagas));
-      renderizarVagas();
-      fecharGestorVagas();
-    }
-
-    function removerVaga(id) {
-      if (!confirm("Remover esta vaga?")) return;
-      vagas = vagas.filter(v => v.id !== id);
-      localStorage.setItem('imperio_vagas', JSON.stringify(vagas));
-      renderizarVagas();
-    }
-
-    renderizarVagas();
+    carregarVagasDoNotion();
 
     /* CENÁRIO DE FUNDO VIVO COM LOGÓTIPO MAGNÉTICO */
     const canvas = document.getElementById('tech-canvas');
